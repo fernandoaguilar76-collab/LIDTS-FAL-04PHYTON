@@ -1,6 +1,51 @@
 import re
 import tkinter as tk
 from tkinter import messagebox
+import mysql.connector
+
+
+def insertarRegistro(nombre, apellidos, telefono,estatura, edad, genero):
+    try:
+            conexion = mysql.connector.Connect(
+                host="Localhost", #127.0.0.1
+                user="root",
+                password="1234",
+                database="formulario3m",
+                port="3306"
+                )
+            cursor =  conexion.cursor()
+            stringQuery = "INSERT INTO registro_usuarios(Nombre,Apellidos,Edad,Estatura,Telefono,Genero) VALUES (%s,%s,%s,%s,%s,%s)"
+            valores = nombre,apellidos,edad,estatura,telefono,genero
+            cursor.execute(stringQuery,valores)
+            conexion.commit()
+            conexion.close()
+
+            messagebox.showinfo("inserccion correcta a la base de datos", "Los datos fueron guardados")
+            
+    except mysql.connector.Error as err:
+        messagebox.showerror("Error de conexion a la base de datos", f"El error encontrado  fue: {err}")
+def es_entero_valido (valor):
+        try:
+            int(valor)
+            return True
+        except ValueError:
+            return False
+
+           
+def es_decimal_valido(valor):
+        try:
+            int(valor)
+            return True
+        except ValueError:
+            return False
+def es_entero_valido_de_10_digitos(valor):
+        return valor.isdigit() and len(valor) == 10
+
+def es_texto_valido(valor):
+        return bool(re.match("^[a-zA-Z\s]+$", valor))
+        return bool (re.match("^[a-zA-Z\s]+$"),valor)
+
+
 ##Definicion de funciones
 def limpiar_campos():
     txtNombre.delete(0,tk.END)
@@ -19,6 +64,7 @@ def guardar_valores():
     edad = txtEdad.get()
 
     estatura = txtEstatura.get()
+
     ##Obtener el genero de los RadioButtons
 
     genero = ""
@@ -28,43 +74,19 @@ def guardar_valores():
         genero = "Mujer"
 
     if(es_entero_valido(edad)) and es_decimal_valido(estatura) and es_entero_valido_de_10_digitos(telefono) and es_texto_valido(nombres) and es_texto_valido(apellidos):
-    ## Generar la cadena de caracteres
-         datos = "Nombre: "+ nombres +"\n"+"Apellidos: "+ apellidos +"\n"+"Edad: "+ edad +" anos\n"+"Estatura: "+ estatura +"\n"+"Telefono: "+ telefono +"\n"+"Genero: " +genero
-    ## Guardar los datos en el archivo TXT
-         with open("D:/Users/Neko/Documents/Programacion_Avanzada/3MDatosAgosto2025Python.txt", "a") as archivo:
-                archivo.write(datos+"\n\n")
-               ## Mostrar mensaje de confirmacion
-                messagebox.showinfo("Informacion", "Datos guardados con exito: \n\n"+datos)
+            ## Generar la cadena de caracteres
+                 datos = "Nombre: "+ nombres +"\n"+"Apellidos: "+ apellidos +"\n"+"Edad: "+ edad +" anos\n"+"Estatura: "+ estatura +"\n"+"Telefono: "+ telefono +"\n"+"Genero: " +genero
+            ## Guardar los datos en el archivo TXT
+                 with open("C:/Users/Keyga/Documents/3MDatosAgosto2025Python.txt", "a") as archivo:
+                        archivo.write(datos+"\n\n")
+                        insertarRegistro(nombres,apellidos,edad,estatura,telefono,genero)
+                       ## Mostrar mensaje de confirmacion
+                        messagebox.showinfo("Informacion", "Datos guardados con exito: \n\n"+datos)
     else :
-        messagebox.showerror("error","Porfavor , ingrese datos validos en los campos")
+                messagebox.showerror("error","Porfavor , ingrese datos validos en los campos")
 
-    def es_entero_valido (valor):
-        try:
-            int(valor)
-            return True
-        except ValueError:
-            return False
+    
 
-    def es_decimal_valido(valor):
-        try:
-            int(valor)
-            return True
-        except ValueError:
-            return False
-
-    def es_entero_valido_de_10_digitos(valor):
-        return valor.isdigit() and len(valor) == 10
-
-    def es_texto_valido(valor):
-        return bool (re.match("^[a-zA-Z\s]+$"),valor)
-
-
-    txtNombre.delete(0,tk.END)
-    txtApellidos.delete(0,tk.END)
-    txtTelefono.delete(0,tk.END)
-    txtEdad.delete(0,tk.END)
-    txtEstatura.delete(0,tk.END)
-    var_genero.set(0)
 
 ##Creacion de ventana
 ventana = tk.Tk()
